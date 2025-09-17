@@ -1,0 +1,34 @@
+﻿using Microsoft.EntityFrameworkCore;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using TumorDetecto.Core.IRepositories;
+using TumorDetector.Core.Entities;
+using TumorDetector.infrastructure.Data;
+
+namespace TumorDetector.Infrastructure.Repositories
+{
+    public class DetectionRepository : GenericRepository<DetectionData>, IDetectionRepository
+    {
+        private readonly ApplicationDbContext _context;
+        public DetectionRepository(ApplicationDbContext context) : base(context)
+        {
+            _context = context;
+        }
+
+
+
+        public async Task<ICollection<DetectionData>> Get(string userId, string baseUrl) =>
+            await _context.DetectionsData.Where(x => x.UserId == userId).Select(x => new DetectionData
+            {
+                Result = x.Result,
+                UserId = userId,
+                ImagePath = baseUrl + x.ImagePath,
+                Date = x.Date,
+                Id = x.Id,
+                Diagnosis = x.Diagnosis,
+            }).ToListAsync();
+    }
+}
